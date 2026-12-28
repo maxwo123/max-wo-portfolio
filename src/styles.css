@@ -298,7 +298,6 @@ a:hover {
 
 .role {
   margin: 18px 0 0;
-  max-width: 38rem;
   font-family: var(--serif);
   font-size: clamp(1.35rem, 2.4vw, 1.7rem);
   font-weight: 400;
@@ -309,7 +308,6 @@ a:hover {
 
 .bio {
   margin: 22px 0 0;
-  max-width: 42rem;
   color: var(--ink-soft);
   font-size: 1.125rem;
 }
@@ -351,10 +349,6 @@ a:hover {
   margin-bottom: 28px;
 }
 
-.prose {
-  max-width: 42rem;
-}
-
 .prose p {
   margin: 0 0 16px;
   color: var(--ink-soft);
@@ -372,7 +366,6 @@ a:hover {
   margin: 0;
   padding: 0;
   list-style: none;
-  max-width: 42rem;
 }
 
 .workflow-step h3 {
