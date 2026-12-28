@@ -1,4 +1,4 @@
-import { defaultContent, type SiteContent } from "../../src/data/content.js";
+import { defaultContent, mergeContent, type SiteContent } from "../../src/data/content.js";
 
 export type { SiteContent };
 
@@ -36,6 +36,7 @@ export function validateContent(value: unknown, defaults: SiteContent): string {
     [value.contactPage, "contactPage"],
     [value.footer, "footer"],
     [value.notFound, "notFound"],
+    [value.commandPalette, "commandPalette"],
   ];
   for (const [section, name] of checks) {
     if (!isPlainObject(section)) return `${name} must be an object.`;
@@ -48,15 +49,23 @@ export function validateContent(value: unknown, defaults: SiteContent): string {
   const expertisePage = value.expertisePage as Record<string, unknown>;
   const philosophy = home.philosophy;
   const workflow = home.workflow;
-  if (!Array.isArray(nav.items) || !Array.isArray(home.actions)) return "Navigation content is invalid.";
+  const work = home.work;
+  if (!Array.isArray(nav.items)) return "Navigation content is invalid.";
   if (!isPlainObject(philosophy) || !Array.isArray(philosophy.paragraphs)) return "Home content is invalid.";
   if (!isPlainObject(workflow) || !Array.isArray(workflow.steps)) return "Home content is invalid.";
+  if (!isPlainObject(work) || !Array.isArray(work.items)) return "Home content is invalid.";
   if (!Array.isArray(quickFacts.rows) || !Array.isArray(projectsPage.items)) return "Page content is invalid.";
   if (!Array.isArray(labPage.steps) || !Array.isArray(expertisePage.items)) return "Page content is invalid.";
+  if (work.items.length !== defaults.home.work.items.length) return "Home story list length cannot change here.";
   if (projectsPage.items.length !== defaults.projectsPage.items.length) return "Project list length cannot change here.";
   if (labPage.steps.length !== defaults.labPage.steps.length) return "Lab step list length cannot change here.";
   if (expertisePage.items.length !== defaults.expertisePage.items.length) {
     return "Expertise list length cannot change here.";
+  }
+  for (const item of work.items) {
+    if (!isPlainObject(item) || !Array.isArray(item.paragraphs) || !Array.isArray(item.links)) {
+      return "Home story content is invalid.";
+    }
   }
   return "";
 }
@@ -84,7 +93,8 @@ export async function readStoredContent(): Promise<SiteContent> {
   const rows = (await response.json()) as Array<{ content?: unknown }>;
   const stored = rows[0]?.content;
   if (!stored) return defaults;
-  return validateContent(stored, defaults) ? defaults : (stored as SiteContent);
+  const merged = mergeContent(stored);
+  return validateContent(merged, defaults) ? defaults : merged;
 }
 
 export async function upsertStoredContent(content: SiteContent): Promise<void> {
@@ -121,4 +131,4 @@ export async function resetStoredContent(): Promise<void> {
   }
 }
 
-export { defaultContent };
+export { defaultContent, mergeContent };
