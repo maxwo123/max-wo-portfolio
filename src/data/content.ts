@@ -19,12 +19,16 @@ export const site = {
   email: "wom@uci.edu",
   githubLabel: "github.com/maxwo123",
   githubUrl: "https://github.com/maxwo123",
+  linkedinLabel: "LinkedIn",
+  linkedinUrl: "https://www.linkedin.com/in/max-wo-a2383923a",
   resumeHref: "/Max_Wo_Resume.pdf",
   resumeDownloadName: "Max_Wo_Resume.pdf",
   resumeLabel: "Resume PDF",
   skipLabel: "Skip to content",
   menuOpenLabel: "Open menu",
   menuCloseLabel: "Close menu",
+  commandLabel: "⌘K",
+  commandHint: "Quick jump",
 };
 
 export const nav = {
@@ -42,14 +46,44 @@ export const home = {
   documentTitle: "Max Wo",
   name: "Max Wo",
   role: "Customer Discovery, Market Research & AI Prototyping for Life Sciences",
-  bio: "I am a third-year B.S. Pharmaceutical Sciences student at UC Irvine, based in Irvine, CA. I bridge wet-lab and cheminformatics fluency with hands-on AI prototyping and customer discovery. I help early-stage biotech and health-tech teams talk to users, validate assumptions, and turn complex science into clear product decisions.",
-  actions: [
-    { href: "/projects", label: "View projects", kind: "primary" },
-    { href: "/lab-work", label: "Lab work", kind: "secondary" },
-    { href: "/expertise", label: "Expertise", kind: "secondary" },
-    { href: "/contact", label: "Contact", kind: "secondary" },
-    { href: "/Max_Wo_Resume.pdf", label: "Download Resume", kind: "secondary", download: true },
-  ],
+  aboutHeading: "About Me",
+  bio: "I am Max, a pharmaceutical sciences undergrad at the University of California, Irvine who translates complex science into clear product and market decisions. I explore how life sciences researchers use artificial intelligence and machine learning to help speed up workflows in the lab. My coursework and lab experiences have built my life sciences vocabulary, while my independent projects have taught me how to build with AI and talk with potential customers.",
+  work: {
+    heading: "What I have worked on",
+    items: [
+      {
+        id: "evidence-graph",
+        index: "01",
+        title: "Evidence Graph",
+        year: "2026",
+        focus: "Literature verification · Meta Global AI Hackathon",
+        preview: "The model cannot approve its own citations.",
+        paragraphs: [
+          "A neurobiology PhD student told me that one research question meant juggling over a hundred papers until his Google Docs fell apart. Across conversations with researchers in neurobiology, pharmaceutical sciences, and computational biology, the same friction kept surfacing. One researcher tracked every paper manually and still checked AI summaries side by side against the PDF because she only trusted about 70 to 75 percent of them. Another worried about missing details or rediscovering work published ten years earlier. Their verdict was blunt: any new tool had to be better than a wrapper over Gemini.",
+          "The flaw in general-purpose AI became clear. A standard assistant retrieves text, writes a fluent summary, and grades its own homework. Built to sound helpful, it fills gaps from memory, drifts from exact quotes, and answers even when the literature falls short. If a scientist still has to re-check every sentence, the tool only adds a verification tax.",
+          "I built EvidenceGraph around one rule: the model cannot approve its own citations. An open-weight model plans what evidence a question needs, selects from human-reviewed passages, and drafts claims paired with exact quotes. Deterministic code then checks every passage ID and quotes word for word, allowing one repair pass before abstaining when the papers cannot support an answer. Starting with two RNA-targeting papers and six reviewed passages, I wanted to prove the trust layer first.",
+        ],
+        links: [
+          { href: "https://evidencegraph-hackathon.vercel.app", label: "Live Demo" },
+          { href: "https://github.com/maxwo123/evidencegraph-hackathon", label: "GitHub" },
+        ],
+      },
+      {
+        id: "savor-safe",
+        index: "02",
+        title: "AI Innovation Demo Day (Savor Safe)",
+        year: "2026",
+        focus: "Customer discovery · UC Irvine AI Innovation Demo Day",
+        preview: "Dining out with food allergies often feels like a gamble.",
+        paragraphs: [
+          "Dining out with food allergies often feels like a gamble. Over ten weeks with four UC Irvine teammates, I led customer discovery and business framing for Savor Safe, a personalized restaurant and menu-item finder for diners navigating allergies and dietary restrictions.",
+          "We surveyed 21 diners, 16 navigating allergies, intolerances, celiac disease, or religious and ethical diets, to understand how they actually choose where to eat. Only one used a dedicated allergy app, nearly half admitted they \"just go and hope for the best,\" and 12 of 21 doubted cross-contamination claims. Open-ended responses made the stakes concrete, from a diner rushing home after an undisclosed butter ingredient to another finding pork inside a dish promised to be pork-free. Because 57% would only use a free app, we focused on peer reviews by restriction and pre-arrival menu recommendations, paired with a free-for-diners model where restaurants pay for verified listings and a lean free-tier MVP cost plan.",
+          "Presenting at UC Irvine's AI Innovation Demo Day was where everything came together. Standing in front of our poster and pitching directly to judges and investors meant defending our survey findings, pricing logic, and post-launch cost assumptions under real scrutiny. Those conversations were the most meaningful part of the entire project: hearing sharp questions from people who evaluate real ventures pushed my thinking further and confirmed that I want to work on the business side of turning real problems into viable products.",
+        ],
+        links: [] as Array<{ href: string; label: string }>,
+      },
+    ],
+  },
   philosophy: {
     kicker: "Approach",
     heading: "My Philosophy",
@@ -80,15 +114,6 @@ export const home = {
       },
     ],
   },
-  explore: {
-    heading: "Explore",
-    links: [
-      { href: "/projects", label: "Projects" },
-      { href: "/lab-work", label: "Lab Work" },
-      { href: "/expertise", label: "Expertise" },
-      { href: "/contact", label: "Contact" },
-    ],
-  },
 };
 
 export const quickFacts = {
@@ -115,26 +140,11 @@ export const projectsPage = {
   documentTitle: "Projects · Max Wo",
   kicker: "Showcase",
   heading: "Projects",
+  featuredNote:
+    "Featured write-ups for Evidence Graph and AI Innovation Demo Day are on Home.",
+  featuredHref: "/",
+  featuredLinkLabel: "Home",
   items: [
-    {
-      id: "evidence-graph",
-      title: "Evidence Graph",
-      titleHref: "https://github.com/maxwo123/evidencegraph-hackathon",
-      cardHref: "https://github.com/maxwo123/evidencegraph-hackathon",
-      body: "Evidence Graph is a literature verification agent that ties each generated claim to an exact, human-reviewed source passage and abstains when the reviewed corpus cannot support an answer. Max built the live prototype in Next.js and TypeScript, with Meta Muse Spark Open planning the evidence, Modal serving the open-weight model, and Zod plus deterministic checks deciding whether a draft can be trusted. The demonstration corpus is deliberately narrow: two papers and six reviewed passages on RNA-targeting small molecules. The model cannot approve its own citations, so unknown passage IDs, altered quotations, and unsupported questions are rejected or returned as insufficient.",
-      skills: [
-        "Next.js",
-        "TypeScript",
-        "Meta Muse Spark Open",
-        "Modal",
-        "Zod",
-        "Customer discovery",
-      ],
-      links: [
-        { href: "https://evidencegraph-hackathon.vercel.app", label: "Live Demo" },
-        { href: "https://github.com/maxwo123/evidencegraph-hackathon", label: "GitHub" },
-      ],
-    },
     {
       id: "rna-rule",
       title: "RNA Rule of 5",
@@ -166,46 +176,53 @@ export const labPage = {
     "Rotary evaporation",
   ],
   stepsLabel: "Feng ligand synthesis steps",
+  figureLabel: "Figure",
+  zoomHint: "Click to inspect",
   steps: [
     {
-      label: "Step 1: Amide Coupling",
+      label: "Step 1",
       image: "/schemes/step1_amide_coupling.png",
       alt: "Amide coupling of 4-(tert-butyl)aniline with Boc-L-pipecolic acid using T3P and pyridine in ethyl acetate at 0 °C.",
       width: 1159,
       height: 325,
       note: "4-(tert-butyl)aniline and Boc-L-pipecolic acid, T3P and pyridine, ethyl acetate, 0 °C.",
+      caption: "Step 1 · Amide coupling",
     },
     {
-      label: "Step 2: Boc Deprotection",
+      label: "Step 2",
       image: "/schemes/step2_boc_deprotection.png",
       alt: "Boc deprotection of the pipecolamide with TFA in dichloromethane, then 2.0 M sodium hydroxide.",
       width: 1249,
       height: 290,
       note: "TFA in dichloromethane, then 2.0 M sodium hydroxide.",
+      caption: "Step 2 · Boc deprotection",
     },
     {
-      label: "Step 3: N-Alkylation",
+      label: "Step 3",
       image: "/schemes/step3_n_alkylation.png",
       alt: "N-alkylation of the deprotected pipecolamide with 1,3-diiodopropane and potassium carbonate in acetonitrile at 80 °C to the bis-pipecolamide.",
       width: 1339,
       height: 468,
       note: "1,3-diiodopropane and potassium carbonate in acetonitrile at 80 °C.",
+      caption: "Step 3 · N-alkylation",
     },
     {
-      label: "Step 4: mCPBA Oxidation",
+      label: "Step 4",
       image: "/schemes/step4_mcpba_oxidation.png",
       alt: "mCPBA oxidation of the bis-pipecolamide in dichloromethane to the bis-N-oxide.",
       width: 1239,
       height: 469,
       note: "mCPBA in dichloromethane to the bis-N-oxide.",
+      caption: "Step 4 · mCPBA oxidation",
     },
     {
-      label: "Step 5: Complexation",
+      label: "Step 5",
       image: "/schemes/step5_complexation.png",
       alt: "Complexation of the bis-N-oxide with ytterbium triflate in THF at room temperature, with ytterbium coordinated in the ligand pocket.",
       width: 1217,
       height: 469,
       note: "Ytterbium triflate in THF at room temperature.",
+      caption: "Step 5 · Complexation",
     },
   ],
 };
@@ -246,7 +263,7 @@ export const contactPage = {
 
 export const footer = {
   heading: "Contact",
-  body: "For Summer 2027 biotech and pharma internships, write to wom@uci.edu or review the resume and GitHub.",
+  body: "For Summer 2027 biotech and pharma internships, write to wom@uci.edu or review GitHub.",
   emailLabel: "Email Me",
   resumeLabel: "Download Resume",
   githubLabel: "GitHub",
@@ -260,6 +277,21 @@ export const notFound = {
   homeLabel: "Back to Home",
 };
 
+export const commandPalette = {
+  placeholder: "Jump to a page, story, or lab step",
+  empty: "No matching command",
+  pagesGroup: "Pages",
+  storiesGroup: "Home stories",
+  labGroup: "Lab Work",
+  actionsGroup: "Actions",
+  copyEmail: "Copy email",
+  copiedEmail: "Email copied",
+  openGithub: "Open GitHub",
+  openLinkedin: "Open LinkedIn",
+  evidenceGraph: "Evidence Graph",
+  savorSafe: "AI Innovation Demo Day",
+};
+
 export type SiteContent = {
   site: typeof site;
   nav: typeof nav;
@@ -271,6 +303,7 @@ export type SiteContent = {
   contactPage: typeof contactPage;
   footer: typeof footer;
   notFound: typeof notFound;
+  commandPalette: typeof commandPalette;
 };
 
 export function defaultContent(): SiteContent {
@@ -285,7 +318,87 @@ export function defaultContent(): SiteContent {
     contactPage,
     footer,
     notFound,
+    commandPalette,
   });
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function mergeValue(base: unknown, overlay: unknown): unknown {
+  if (Array.isArray(base)) {
+    if (!Array.isArray(overlay) || overlay.length !== base.length) return structuredClone(base);
+    return base.map((item, index) => mergeValue(item, overlay[index]));
+  }
+  if (isPlainObject(base)) {
+    const next: Record<string, unknown> = structuredClone(base);
+    if (!isPlainObject(overlay)) return next;
+    for (const key of Object.keys(base)) {
+      if (key in overlay) next[key] = mergeValue(base[key], overlay[key]);
+    }
+    return next;
+  }
+  return typeof overlay === typeof base ? overlay : base;
+}
+
+function migrateProjects(defaults: SiteContent, stored: Record<string, unknown>): SiteContent["projectsPage"] {
+  const storedPage = isPlainObject(stored.projectsPage) ? stored.projectsPage : {};
+  const storedItems = Array.isArray(storedPage.items) ? storedPage.items : [];
+  const byId = new Map<string, Record<string, unknown>>();
+  for (const item of storedItems) {
+    if (isPlainObject(item) && typeof item.id === "string") byId.set(item.id, item);
+  }
+
+  const page = mergeValue(defaults.projectsPage, {
+    ...storedPage,
+    items: defaults.projectsPage.items,
+  }) as SiteContent["projectsPage"];
+
+  page.items = defaults.projectsPage.items.map((item) => {
+    const saved = byId.get(item.id);
+    return saved ? (mergeValue(item, saved) as typeof item) : structuredClone(item);
+  });
+  return page;
+}
+
+export function mergeContent(stored: unknown): SiteContent {
+  const defaults = defaultContent();
+  if (!isPlainObject(stored)) return defaults;
+
+  const merged = mergeValue(defaults, stored) as SiteContent;
+  const storedHome = isPlainObject(stored.home) ? stored.home : {};
+  const storedWork = isPlainObject(storedHome.work) ? storedHome.work : null;
+  const hasStories = Boolean(storedWork && Array.isArray(storedWork.items) && storedWork.items.length === defaults.home.work.items.length);
+
+  if (!hasStories) {
+    merged.home.bio = defaults.home.bio;
+    merged.home.aboutHeading = defaults.home.aboutHeading;
+    merged.home.work = structuredClone(defaults.home.work);
+  } else if (storedWork && Array.isArray(storedWork.items)) {
+    const savedItems = storedWork.items;
+    merged.home.work.items = defaults.home.work.items.map((item, index) => {
+      const saved = savedItems[index];
+      return isPlainObject(saved) ? (mergeValue(item, saved) as typeof item) : structuredClone(item);
+    });
+  }
+
+  merged.projectsPage = migrateProjects(defaults, stored);
+
+  if (Array.isArray(merged.labPage.steps)) {
+    merged.labPage.steps = defaults.labPage.steps.map((step, index) => {
+      const saved = Array.isArray((stored.labPage as { steps?: unknown } | undefined)?.steps)
+        ? ((stored.labPage as { steps: unknown[] }).steps[index] ?? null)
+        : null;
+      const next = isPlainObject(saved) ? (mergeValue(step, saved) as typeof step) : structuredClone(step);
+      next.image = step.image;
+      next.width = step.width;
+      next.height = step.height;
+      return next;
+    });
+  }
+
+  return merged;
 }
 
 export function exportContentFile(content: SiteContent): string {
@@ -320,6 +433,7 @@ export const contactPage = ${JSON.stringify(content.contactPage, null, 2)};
 export const footer = ${JSON.stringify(content.footer, null, 2)};
 
 export const notFound = ${JSON.stringify(content.notFound, null, 2)};
+
+export const commandPalette = ${JSON.stringify(content.commandPalette, null, 2)};
 `;
 }
-

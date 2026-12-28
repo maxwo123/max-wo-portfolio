@@ -164,7 +164,7 @@ function bindEditableFields() {
   document.querySelectorAll<HTMLElement>("[data-edit]").forEach((node) => {
     node.addEventListener("click", (event) => {
       if (!isEditMode()) return;
-      if (node.closest("a[data-edit-link], .site-nav a, .brand")) return;
+      if (node.closest("a[data-edit-link], .site-nav a, .brand, .command-trigger")) return;
       const tab = node.closest(".scheme-tab");
       if (tab && tab.getAttribute("aria-selected") !== "true") return;
       event.preventDefault();

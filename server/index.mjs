@@ -123,16 +123,20 @@ async function loadDefaults() {
   const moduleUrl = `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
   const mod = await import(moduleUrl);
   return {
-    site: mod.site,
-    nav: mod.nav,
-    home: mod.home,
-    quickFacts: mod.quickFacts,
-    projectsPage: mod.projectsPage,
-    labPage: mod.labPage,
-    expertisePage: mod.expertisePage,
-    contactPage: mod.contactPage,
-    footer: mod.footer,
-    notFound: mod.notFound,
+    content: {
+      site: mod.site,
+      nav: mod.nav,
+      home: mod.home,
+      quickFacts: mod.quickFacts,
+      projectsPage: mod.projectsPage,
+      labPage: mod.labPage,
+      expertisePage: mod.expertisePage,
+      contactPage: mod.contactPage,
+      footer: mod.footer,
+      notFound: mod.notFound,
+      commandPalette: mod.commandPalette,
+    },
+    mergeContent: mod.mergeContent,
   };
 }
 
@@ -156,16 +160,19 @@ function validateContent(value, defaults) {
     [value.contactPage, "contactPage"],
     [value.footer, "footer"],
     [value.notFound, "notFound"],
+    [value.commandPalette, "commandPalette"],
   ];
   for (const [section, name] of checks) {
     if (!isPlainObject(section)) return `${name} must be an object.`;
   }
-  if (!Array.isArray(value.nav.items) || !Array.isArray(value.home.actions)) return "Navigation content is invalid.";
+  if (!Array.isArray(value.nav.items)) return "Navigation content is invalid.";
   if (!Array.isArray(value.home.philosophy?.paragraphs) || !Array.isArray(value.home.workflow?.steps)) {
     return "Home content is invalid.";
   }
+  if (!Array.isArray(value.home.work?.items)) return "Home content is invalid.";
   if (!Array.isArray(value.quickFacts.rows) || !Array.isArray(value.projectsPage.items)) return "Page content is invalid.";
   if (!Array.isArray(value.labPage.steps) || !Array.isArray(value.expertisePage.items)) return "Page content is invalid.";
+  if (value.home.work.items.length !== defaults.home.work.items.length) return "Home story list length cannot change here.";
   if (value.projectsPage.items.length !== defaults.projectsPage.items.length) return "Project list length cannot change here.";
   if (value.labPage.steps.length !== defaults.labPage.steps.length) return "Lab step list length cannot change here.";
   if (value.expertisePage.items.length !== defaults.expertisePage.items.length) return "Expertise list length cannot change here.";
@@ -176,7 +183,8 @@ function readSavedContent(defaults) {
   if (!fs.existsSync(contentPath)) return defaults;
   try {
     const parsed = JSON.parse(fs.readFileSync(contentPath, "utf8"));
-    return validateContent(parsed, defaults) ? defaults : parsed;
+    const merged = mergeContent(parsed);
+    return validateContent(merged, defaults) ? defaults : merged;
   } catch {
     return defaults;
   }
@@ -189,7 +197,9 @@ function writeSavedContent(content) {
   fs.renameSync(temporary, contentPath);
 }
 
-const defaults = await loadDefaults();
+const loaded = await loadDefaults();
+const defaults = loaded.content;
+const mergeContent = loaded.mergeContent;
 
 async function handleApi(req, res) {
   const url = new URL(req.url || "/", `http://${host}`);
