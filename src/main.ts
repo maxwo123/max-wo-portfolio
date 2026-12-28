@@ -10,13 +10,6 @@ import {
   setEditorRenderer,
 } from "./editor";
 
-type Action = {
-  href: string;
-  label: string;
-  kind?: string;
-  download?: boolean;
-};
-
 const app = document.querySelector<HTMLElement>("#app");
 const defaults = defaultContent();
 let content: SiteContent = defaultContent();
@@ -115,22 +108,6 @@ function renderFooter(): string {
   `;
 }
 
-function renderActions(actions: Action[]): string {
-  return actions
-    .map((action, index) => {
-      const kind = action.kind === "primary" ? "btn btn-primary" : "btn btn-secondary";
-      return linkHtml(
-        action.href,
-        action.label,
-        kind,
-        Boolean(action.download),
-        `home.actions.${index}.label`,
-        `home.actions.${index}.href`,
-      );
-    })
-    .join("");
-}
-
 function renderHome(): string {
   const philosophy = content.home.philosophy.paragraphs
     .map((paragraph, index) => `<p>${editable(`home.philosophy.paragraphs.${index}`, paragraph, "multiline")}</p>`)
@@ -139,7 +116,6 @@ function renderHome(): string {
     .map(
       (step, index) => `
         <li class="workflow-step">
-          <span class="workflow-index">${String(index + 1).padStart(2, "0")}</span>
           <h3>${editable(`home.workflow.steps.${index}.title`, step.title)}</h3>
           <p>${editable(`home.workflow.steps.${index}.body`, step.body, "multiline")}</p>
         </li>
@@ -167,17 +143,14 @@ function renderHome(): string {
       <h1 id="hero-name">${editable("home.name", content.home.name)}</h1>
       <p class="role">${editable("home.role", content.home.role)}</p>
       <p class="bio">${editable("home.bio", content.home.bio, "multiline")}</p>
-      <div class="hero-actions">${renderActions(content.home.actions)}</div>
     </section>
 
     <section class="section wrap prose-section" aria-labelledby="philosophy-heading">
-      <p class="section-kicker">${editable("home.philosophy.kicker", content.home.philosophy.kicker)}</p>
       <h2 id="philosophy-heading">${editable("home.philosophy.heading", content.home.philosophy.heading)}</h2>
       <div class="prose">${philosophy}</div>
     </section>
 
     <section class="section wrap" aria-labelledby="workflow-heading">
-      <p class="section-kicker">${editable("home.workflow.kicker", content.home.workflow.kicker)}</p>
       <h2 id="workflow-heading">${editable("home.workflow.heading", content.home.workflow.heading)}</h2>
       <ol class="workflow-list">${steps}</ol>
     </section>
@@ -212,11 +185,12 @@ function renderProjects(): string {
       const title = project.titleHref
         ? `<a href="${escapeHtml(project.titleHref)}" rel="noopener noreferrer" target="_blank" data-edit-link="1" data-label-path="projectsPage.items.${projectIndex}.title" data-href-path="projectsPage.items.${projectIndex}.titleHref" data-card-path="projectsPage.items.${projectIndex}.cardHref">${editable(`projectsPage.items.${projectIndex}.title`, project.title)}</a>`
         : editable(`projectsPage.items.${projectIndex}.title`, project.title);
-      const cardHref = project.cardHref ? ` data-card-href="${escapeHtml(project.cardHref)}"` : "";
-      const linked = project.cardHref ? " is-linked" : "";
       const skills = project.skills
-        .map((skill, skillIndex) => editable(`projectsPage.items.${projectIndex}.skills.${skillIndex}`, skill))
-        .join(" · ");
+        .map(
+          (skill, skillIndex) =>
+            `<li>${editable(`projectsPage.items.${projectIndex}.skills.${skillIndex}`, skill)}</li>`,
+        )
+        .join("");
       const links = project.links
         .map((link, linkIndex) =>
           linkHtml(
@@ -230,10 +204,10 @@ function renderProjects(): string {
         )
         .join("");
       return `
-        <article class="card project-card${linked}" id="${escapeHtml(project.id)}"${cardHref}>
+        <article class="project-entry" id="${escapeHtml(project.id)}">
           <h3>${title}</h3>
           <p>${editable(`projectsPage.items.${projectIndex}.body`, project.body, "multiline")}</p>
-          <p class="skill-line">${skills}</p>
+          <ul class="skill-pills" aria-label="Skills used">${skills}</ul>
           <p class="project-links">${links}</p>
         </article>
       `;
@@ -275,7 +249,7 @@ function renderLab(): string {
     <section class="section wrap page-section" aria-labelledby="lab-heading">
       <p class="section-kicker">${editable("labPage.kicker", content.labPage.kicker)}</p>
       <h1 id="lab-heading">${editable("labPage.heading", content.labPage.heading)}</h1>
-      <article class="card project-card" id="feng-ligand">
+      <article class="lab-entry" id="feng-ligand">
         <h3>${editable("labPage.projectTitle", content.labPage.projectTitle)}</h3>
         <p>${editable("labPage.body", content.labPage.body, "multiline")}</p>
         <ul class="skill-pills" aria-label="Skills used">${skills}</ul>
@@ -294,8 +268,7 @@ function renderExpertise(): string {
   const cards = content.expertisePage.items
     .map(
       (item, index) => `
-        <article class="card expertise-card">
-          <span class="expertise-index">${String(index + 1).padStart(2, "0")}</span>
+        <article class="expertise-entry">
           <h3>${editable(`expertisePage.items.${index}.title`, item.title)}</h3>
           <p>${editable(`expertisePage.items.${index}.body`, item.body, "multiline")}</p>
         </article>
@@ -307,7 +280,7 @@ function renderExpertise(): string {
     <section class="section wrap page-section" aria-labelledby="expertise-heading">
       <p class="section-kicker">${editable("expertisePage.kicker", content.expertisePage.kicker)}</p>
       <h1 id="expertise-heading">${editable("expertisePage.heading", content.expertisePage.heading)}</h1>
-      <div class="expertise-grid">${cards}</div>
+      <div class="expertise-list">${cards}</div>
     </section>
   `;
 }
@@ -413,20 +386,6 @@ function bindSchemeTabs(): void {
   });
 }
 
-function bindProjectCards(): void {
-  document.querySelectorAll<HTMLElement>("[data-card-href]").forEach((card) => {
-    card.addEventListener("click", (event) => {
-      if (isEditMode()) return;
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      if (target.closest("a")) return;
-      if (window.getSelection()?.toString()) return;
-      const href = card.dataset.cardHref;
-      if (href) window.open(href, "_blank", "noopener,noreferrer");
-    });
-  });
-}
-
 async function render(): Promise<void> {
   if (!app) return;
   const editState = await prepareEditMode();
@@ -446,7 +405,6 @@ async function render(): Promise<void> {
 
   bindNav();
   bindSchemeTabs();
-  bindProjectCards();
   mountEditor();
   window.scrollTo(0, 0);
 }

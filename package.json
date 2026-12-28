@@ -10,6 +10,7 @@
     "start": "node server/index.mjs --prod"
   },
   "devDependencies": {
+    "@types/node": "^22.10.2",
     "typescript": "^7.1.2",
     "vite": "^7.1.7"
   }

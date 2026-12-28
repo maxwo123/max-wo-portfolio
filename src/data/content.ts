@@ -3,7 +3,7 @@
  *
  * Layout, colors, and page structure live in the other source files.
  * After you save, refresh the local site. A published build needs a rebuild.
- * Live Edit Mode saves to the server. Use Export content.ts to bring those edits back into this file.
+ * Live Edit Mode saves through the server. Use Export content.ts to bring those edits back into this file.
  *
  * Keep the quotation marks around each piece of text.
  * To add a project, expertise card, or workflow step, copy an existing block
@@ -294,7 +294,7 @@ export function exportContentFile(content: SiteContent): string {
  *
  * Layout, colors, and page structure live in the other source files.
  * After you save, refresh the local site. A published build needs a rebuild.
- * Live Edit Mode saves to the server. Use Export content.ts to bring those edits back into this file.
+ * Live Edit Mode saves through the server. Use Export content.ts to bring those edits back into this file.
  *
  * Keep the quotation marks around each piece of text.
  * To add a project, expertise card, or workflow step, copy an existing block
