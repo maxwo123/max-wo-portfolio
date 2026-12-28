@@ -1,0 +1,16 @@
+{
+  "name": "research-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server/index.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "node server/index.mjs --prod",
+    "start": "node server/index.mjs --prod"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^7.1.7"
+  }
+}
