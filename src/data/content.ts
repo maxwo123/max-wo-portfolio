@@ -55,7 +55,7 @@ export const home = {
         id: "evidence-graph",
         index: "01",
         title: "Evidence Graph",
-        year: "2026",
+        year: "October 2026",
         focus: "Literature verification · Meta Global AI Hackathon",
         preview: "The model cannot approve its own citations.",
         paragraphs: [
@@ -72,7 +72,7 @@ export const home = {
         id: "savor-safe",
         index: "02",
         title: "AI Innovation Demo Day (Savor Safe)",
-        year: "2026",
+        year: "December 2026",
         focus: "Customer discovery · UC Irvine AI Innovation Demo Day",
         preview: "Dining out with food allergies often feels like a gamble.",
         paragraphs: [
@@ -379,7 +379,9 @@ export function mergeContent(stored: unknown): SiteContent {
     const savedItems = storedWork.items;
     merged.home.work.items = defaults.home.work.items.map((item, index) => {
       const saved = savedItems[index];
-      return isPlainObject(saved) ? (mergeValue(item, saved) as typeof item) : structuredClone(item);
+      const next = isPlainObject(saved) ? (mergeValue(item, saved) as typeof item) : structuredClone(item);
+      if (typeof next.year === "string" && next.year.trim() === "2026") next.year = item.year;
+      return next;
     });
   }
 
