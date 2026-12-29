@@ -86,33 +86,49 @@ const githubIcon = `
   </svg>
 `;
 
+const mailIcon = `
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path fill="currentColor" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4.24-8 5.2-8-5.2V6l8 5.2L20 6v2.24z"/>
+  </svg>
+`;
+
 function renderSocialRail(): string {
   const items = [
     {
       href: content.site.linkedinUrl,
       label: "LinkedIn",
+      tooltip: "LinkedIn",
       icon: linkedinIcon,
+      external: true,
     },
     {
       href: content.site.githubUrl,
       label: "GitHub",
+      tooltip: "GitHub",
       icon: githubIcon,
+      external: true,
+    },
+    {
+      href: `mailto:${content.site.email}`,
+      label: "Email",
+      tooltip: content.site.email,
+      icon: mailIcon,
+      external: false,
     },
   ];
 
   const links = items
-    .map(
-      (item) => `
+    .map((item) => {
+      const external = item.external ? ' target="_blank" rel="noopener noreferrer"' : "";
+      return `
         <a
           class="social-rail-link"
-          href="${escapeHtml(item.href)}"
-          target="_blank"
-          rel="noopener noreferrer"
+          href="${escapeHtml(item.href)}"${external}
           aria-label="${escapeHtml(item.label)}"
-          data-tooltip="${escapeHtml(item.label)}"
+          data-tooltip="${escapeHtml(item.tooltip)}"
         >${item.icon}</a>
-      `,
-    )
+      `;
+    })
     .join("");
 
   return `
@@ -156,26 +172,6 @@ function renderHeader(path: string): string {
         </nav>
       </div>
     </header>
-  `;
-}
-
-function renderFooter(): string {
-  return `
-    <footer class="site-footer">
-      <div class="wrap">
-        <div class="footer-grid">
-          <div>
-            <h2>${editable("footer.heading", content.footer.heading)}</h2>
-            <p>${editable("footer.body", content.footer.body, "multiline")}</p>
-          </div>
-          <div class="footer-links">
-            <a href="mailto:${escapeHtml(content.site.email)}" data-edit-link="1" data-label-path="site.email" data-href-path="site.email">${editable("site.email", content.site.email)}</a>
-            ${linkHtml(content.site.githubUrl, content.footer.githubLabel, "", false, "footer.githubLabel", "site.githubUrl")}
-          </div>
-        </div>
-        <p class="footer-note">${editable("footer.note", content.footer.note)}</p>
-      </div>
-    </footer>
   `;
 }
 
@@ -839,7 +835,6 @@ async function render(): Promise<void> {
     ${renderHeader(path)}
     ${renderSocialRail()}
     <main id="main" class="page-enter">${page.html}</main>
-    ${renderFooter()}
   `;
 
   bindNav();
