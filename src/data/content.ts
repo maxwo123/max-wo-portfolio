@@ -20,7 +20,7 @@ export const site = {
   githubLabel: "github.com/maxwo123",
   githubUrl: "https://github.com/maxwo123",
   linkedinLabel: "LinkedIn",
-  linkedinUrl: "https://www.linkedin.com/in/max-wo-a2383923a",
+  linkedinUrl: "https://www.linkedin.com/in/max-wo-a2383923a/",
   resumeHref: "/Max_Wo_Resume.pdf",
   resumeDownloadName: "Max_Wo_Resume.pdf",
   resumeLabel: "Resume PDF",
