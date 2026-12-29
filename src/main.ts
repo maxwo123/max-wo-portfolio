@@ -215,7 +215,6 @@ function renderHome(): string {
             aria-controls="story-panel-${storyIndex}"
             data-story-toggle="${storyIndex}"
           >
-            <span class="story-index">${editable(`home.work.items.${storyIndex}.index`, story.index)}</span>
             <span class="story-heading">
               <span class="story-title">${editable(`home.work.items.${storyIndex}.title`, story.title)}</span>
               <span class="story-meta">
@@ -224,7 +223,6 @@ function renderHome(): string {
                 <span class="story-preview">${editable(`home.work.items.${storyIndex}.preview`, story.preview, "multiline")}</span>
               </span>
             </span>
-            <span class="story-key" aria-hidden="true">${storyIndex + 1}</span>
           </button>
           <div class="story-panel" id="story-panel-${storyIndex}" ${expanded ? "" : "hidden"}>
             <div class="story-copy">${paragraphs}</div>
@@ -235,22 +233,6 @@ function renderHome(): string {
     })
     .join("");
 
-  const philosophy = content.home.philosophy.paragraphs
-    .map((paragraph, index) => `<p>${editable(`home.philosophy.paragraphs.${index}`, paragraph, "multiline")}</p>`)
-    .join("");
-  const steps = content.home.workflow.steps
-    .map(
-      (step, index) => `
-        <li class="workflow-step">
-          <span class="workflow-index">${String(index + 1).padStart(2, "0")}</span>
-          <div>
-            <h3>${editable(`home.workflow.steps.${index}.title`, step.title)}</h3>
-            <p>${editable(`home.workflow.steps.${index}.body`, step.body, "multiline")}</p>
-          </div>
-        </li>
-      `,
-    )
-    .join("");
   const rows = content.quickFacts.rows
     .map(
       (row, index) => `
@@ -270,27 +252,13 @@ function renderHome(): string {
     </section>
 
     <section class="section wrap prose-section" aria-labelledby="about-heading">
-      <p class="section-kicker">01</p>
       <h2 id="about-heading">${editable("home.aboutHeading", content.home.aboutHeading)}</h2>
       <p class="bio">${editable("home.bio", content.home.bio, "multiline")}</p>
     </section>
 
     <section class="section wrap" aria-labelledby="work-heading">
-      <p class="section-kicker">02</p>
       <h2 id="work-heading">${editable("home.work.heading", content.home.work.heading)}</h2>
       <div class="story-list" data-story-list>${stories}</div>
-    </section>
-
-    <section class="section wrap prose-section" aria-labelledby="philosophy-heading">
-      <p class="section-kicker">${editable("home.philosophy.kicker", content.home.philosophy.kicker)}</p>
-      <h2 id="philosophy-heading">${editable("home.philosophy.heading", content.home.philosophy.heading)}</h2>
-      <div class="prose">${philosophy}</div>
-    </section>
-
-    <section class="section wrap" aria-labelledby="workflow-heading">
-      <p class="section-kicker">${editable("home.workflow.kicker", content.home.workflow.kicker)}</p>
-      <h2 id="workflow-heading">${editable("home.workflow.heading", content.home.workflow.heading)}</h2>
-      <ol class="workflow-list">${steps}</ol>
     </section>
 
     <section class="section wrap" aria-labelledby="facts-heading">
@@ -619,7 +587,7 @@ function commandItems(): CommandItem[] {
     id: `story-${story.id}`,
     group: content.commandPalette.storiesGroup,
     label: index === 0 ? content.commandPalette.evidenceGraph : content.commandPalette.savorSafe,
-    hint: story.index,
+    hint: story.year,
     run: async () => {
       expandedStory = index;
       selectedStory = index;
@@ -777,6 +745,57 @@ function updateReadProgress(): void {
   const max = document.documentElement.scrollHeight - window.innerHeight;
   const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
   bar.style.transform = `scaleX(${ratio})`;
+}
+
+function bindPointerGradient(): void {
+  const root = document.documentElement;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let frame = 0;
+  let x = window.innerWidth / 2;
+  let y = window.innerHeight * 0.42;
+
+  const apply = () => {
+    frame = 0;
+    const width = Math.max(window.innerWidth, 1);
+    const height = Math.max(window.innerHeight, 1);
+    root.style.setProperty("--mx", `${x}px`);
+    root.style.setProperty("--my", `${y}px`);
+    root.style.setProperty("--mx-pct", (x / width).toFixed(4));
+    root.style.setProperty("--my-pct", (y / height).toFixed(4));
+  };
+
+  const schedule = () => {
+    if (!frame) frame = window.requestAnimationFrame(apply);
+  };
+
+  apply();
+
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (reduceMotion.matches) return;
+      x = event.clientX;
+      y = event.clientY;
+      schedule();
+    },
+    { passive: true },
+  );
+
+  window.addEventListener("resize", () => {
+    if (reduceMotion.matches) {
+      x = window.innerWidth / 2;
+      y = window.innerHeight * 0.42;
+    }
+    schedule();
+  });
+
+  reduceMotion.addEventListener("change", () => {
+    if (reduceMotion.matches) {
+      x = window.innerWidth / 2;
+      y = window.innerHeight * 0.42;
+      schedule();
+    }
+  });
 }
 
 function applyHashState(): void {
@@ -968,6 +987,7 @@ setEditorRenderer(() => {
   void render();
 });
 bindEditShortcut();
+bindPointerGradient();
 
 await loadContent();
 await render();
