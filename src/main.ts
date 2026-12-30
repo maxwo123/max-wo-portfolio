@@ -198,6 +198,12 @@ function renderHome(): string {
           ),
         )
         .join("");
+      const skills = (story.skills ?? [])
+        .map(
+          (skill, skillIndex) =>
+            `<li>${editable(`home.work.items.${storyIndex}.skills.${skillIndex}`, skill)}</li>`,
+        )
+        .join("");
       return `
         <article
           class="story-row${expanded ? " is-expanded" : ""}${selected ? " is-selected" : ""}"
@@ -220,6 +226,7 @@ function renderHome(): string {
               </span>
             </span>
           </button>
+          ${skills ? `<ul class="skill-pills story-skills" aria-label="Skills used">${skills}</ul>` : ""}
           <div class="story-panel" id="story-panel-${storyIndex}" ${expanded ? "" : "hidden"}>
             <div class="story-copy">${paragraphs}</div>
             ${links ? `<p class="project-links">${links}</p>` : ""}
@@ -743,118 +750,6 @@ function updateReadProgress(): void {
   bar.style.transform = `scaleX(${ratio})`;
 }
 
-function bindCursorTiles(): void {
-  const canvas = document.querySelector<HTMLCanvasElement>("[data-cursor-tiles]");
-  const context = canvas?.getContext("2d");
-  if (!canvas || !context) return;
-
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const tileSize = 32;
-  const tileGap = 3;
-  const step = tileSize + tileGap;
-  const radius = 140;
-  const peakAlpha = 0.18;
-  const fadeSpeed = 0.16;
-
-  let frame = 0;
-  let mouseX = -radius * 2;
-  let mouseY = -radius * 2;
-  let visible = 0;
-  let targetVisible = 0;
-  let cssWidth = 0;
-  let cssHeight = 0;
-
-  const resize = () => {
-    const dpr = Math.max(1, window.devicePixelRatio || 1);
-    cssWidth = Math.max(window.innerWidth, 1);
-    cssHeight = Math.max(window.innerHeight, 1);
-    canvas.width = Math.round(cssWidth * dpr);
-    canvas.height = Math.round(cssHeight * dpr);
-    canvas.style.width = `${cssWidth}px`;
-    canvas.style.height = `${cssHeight}px`;
-    context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw();
-  };
-
-  const falloff = (distance: number) => {
-    if (distance >= radius) return 0;
-    const t = 1 - distance / radius;
-    return t * t * (3 - 2 * t);
-  };
-
-  const draw = () => {
-    frame = 0;
-    context.clearRect(0, 0, cssWidth, cssHeight);
-
-    if (reduceMotion.matches) {
-      visible = 0;
-      targetVisible = 0;
-      return;
-    }
-
-    visible += (targetVisible - visible) * fadeSpeed;
-    if (Math.abs(targetVisible - visible) < 0.01) visible = targetVisible;
-    if (visible <= 0.001) return;
-
-    const startCol = Math.floor((mouseX - radius) / step) - 1;
-    const endCol = Math.ceil((mouseX + radius) / step) + 1;
-    const startRow = Math.floor((mouseY - radius) / step) - 1;
-    const endRow = Math.ceil((mouseY + radius) / step) + 1;
-
-    for (let row = startRow; row <= endRow; row += 1) {
-      for (let col = startCol; col <= endCol; col += 1) {
-        const x = col * step;
-        const y = row * step;
-        const distance = Math.hypot(x + tileSize / 2 - mouseX, y + tileSize / 2 - mouseY);
-        const alpha = peakAlpha * falloff(distance) * visible;
-        if (alpha < 0.008) continue;
-        context.fillStyle = `rgba(170, 175, 178, ${alpha.toFixed(4)})`;
-        context.fillRect(x, y, tileSize, tileSize);
-        context.strokeStyle = `rgba(170, 175, 178, ${(alpha * 0.55).toFixed(4)})`;
-        context.lineWidth = 1;
-        context.strokeRect(x + 0.5, y + 0.5, tileSize - 1, tileSize - 1);
-      }
-    }
-
-    if (visible !== targetVisible) schedule();
-  };
-
-  const schedule = () => {
-    if (!frame) frame = window.requestAnimationFrame(draw);
-  };
-
-  window.addEventListener(
-    "pointermove",
-    (event) => {
-      if (reduceMotion.matches) return;
-      mouseX = event.clientX;
-      mouseY = event.clientY;
-      targetVisible = 1;
-      schedule();
-    },
-    { passive: true },
-  );
-
-  const hideTiles = () => {
-    targetVisible = 0;
-    schedule();
-  };
-
-  document.documentElement.addEventListener("pointerleave", hideTiles);
-  window.addEventListener("blur", hideTiles);
-
-  window.addEventListener("resize", () => {
-    resize();
-  });
-
-  reduceMotion.addEventListener("change", () => {
-    if (reduceMotion.matches) hideTiles();
-    schedule();
-  });
-
-  resize();
-}
-
 function applyHashState(): void {
   const hash = window.location.hash.replace(/^#/, "");
   if (currentPath() === "/") {
@@ -1043,7 +938,6 @@ setEditorRenderer(() => {
   void render();
 });
 bindEditShortcut();
-bindCursorTiles();
 
 await loadContent();
 await render();

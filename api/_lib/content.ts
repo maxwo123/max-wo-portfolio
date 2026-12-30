@@ -66,6 +66,9 @@ export function validateContent(value: unknown, defaults: SiteContent): string {
     if (!isPlainObject(item) || !Array.isArray(item.paragraphs) || !Array.isArray(item.links)) {
       return "Home story content is invalid.";
     }
+    if (item.skills !== undefined && !Array.isArray(item.skills)) {
+      return "Home story content is invalid.";
+    }
   }
   return "";
 }
