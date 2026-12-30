@@ -97,26 +97,11 @@ body {
   margin: 0;
   color: var(--body);
   background-color: var(--ink-bg);
-  background-image:
-    linear-gradient(rgba(29, 161, 64, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(29, 161, 64, 0.05) 1px, transparent 1px),
-    radial-gradient(rgba(29, 161, 64, 0.045) 0.6px, transparent 0.7px);
-  background-size: 80px 80px, 80px 80px, 20px 20px;
-  background-position: center top;
   font-family: var(--sans);
   font-size: 1.05rem;
   line-height: 1.75;
   font-weight: 400;
   text-rendering: optimizeLegibility;
-}
-
-.cursor-tiles {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
 }
 
 #app {
@@ -443,12 +428,6 @@ a:hover {
 
 .section {
   padding: 52px 0;
-  border-top: 1px solid var(--line);
-}
-
-.hero + .section,
-.page-section {
-  border-top: 0;
 }
 
 .section-kicker {
@@ -488,12 +467,13 @@ a:hover {
 }
 
 .story-list {
-  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
 }
 
 .story-row {
   position: relative;
-  border-bottom: 1px solid var(--line);
 }
 
 .story-toggle {
@@ -501,7 +481,7 @@ a:hover {
   grid-template-columns: 1fr;
   gap: 16px;
   width: 100%;
-  padding: 22px 0;
+  padding: 8px 0 0;
   border: 0;
   background: transparent;
   color: inherit;
@@ -540,8 +520,12 @@ a:hover {
   font-size: 0.86rem;
 }
 
+.story-skills {
+  margin: 12px 0 0;
+}
+
 .story-panel {
-  padding: 0 0 28px;
+  padding: 18px 0 8px;
 }
 
 .story-panel[hidden] {
@@ -566,7 +550,6 @@ a:hover {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--line);
 }
 
 .workflow-step {
@@ -574,7 +557,6 @@ a:hover {
   grid-template-columns: 48px 1fr;
   gap: 16px;
   padding: 22px 0;
-  border-bottom: 1px solid var(--line);
 }
 
 .workflow-step h3,
@@ -601,7 +583,6 @@ a:hover {
 
 .facts-list {
   margin: 0;
-  border-top: 1px solid var(--line);
 }
 
 .fact-row {
@@ -642,7 +623,6 @@ a:hover {
 .project-entry,
 .expertise-entry {
   padding: 28px 0;
-  border-top: 1px solid var(--line);
 }
 
 .project-entry h2,

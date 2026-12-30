@@ -58,6 +58,7 @@ export const home = {
         year: "October 2026",
         focus: "Meta Global AI Hackathon",
         preview: "The model cannot approve its own citations.",
+        skills: ["TypeScript", "Muse Spark Open", "Modal", "Next.js"],
         paragraphs: [
           "A neurobiology PhD student told me that one research question meant juggling over a hundred papers until his Google Docs fell apart. Across conversations with researchers in neurobiology, pharmaceutical sciences, and computational biology, the same friction kept surfacing. One researcher tracked every paper manually and still checked AI summaries side by side against the PDF because she only trusted about 70 to 75 percent of them. Another worried about missing details or rediscovering work published ten years earlier. Their verdict was blunt: any new tool had to be better than a wrapper over Gemini.",
           "The flaw in general-purpose AI became clear. A standard assistant retrieves text, writes a fluent summary, and grades its own homework. Built to sound helpful, it fills gaps from memory, drifts from exact quotes, and answers even when the literature falls short. If a scientist still has to re-check every sentence, the tool only adds a verification tax.",
@@ -75,6 +76,7 @@ export const home = {
         year: "December 2026",
         focus: "UC Irvine AI Innovation Demo Day",
         preview: "Dining out with food allergies often feels like a gamble.",
+        skills: [] as string[],
         paragraphs: [
           "Dining out with food allergies often feels like a gamble. Over ten weeks with four UC Irvine teammates, I led customer discovery and business framing for Savor Safe, a personalized restaurant and menu-item finder for diners navigating allergies and dietary restrictions.",
           "We surveyed 21 diners, 16 navigating allergies, intolerances, celiac disease, or religious and ethical diets, to understand how they actually choose where to eat. Only one used a dedicated allergy app, nearly half admitted they \"just go and hope for the best,\" and 12 of 21 doubted cross-contamination claims. Open-ended responses made the stakes concrete, from a diner rushing home after an undisclosed butter ingredient to another finding pork inside a dish promised to be pork-free. Because 57% would only use a free app, we focused on peer reviews by restriction and pre-arrival menu recommendations, paired with a free-for-diners model where restaurants pay for verified listings and a lean free-tier MVP cost plan.",
@@ -342,6 +344,13 @@ function mergeValue(base: unknown, overlay: unknown): unknown {
   return typeof overlay === typeof base ? overlay : base;
 }
 
+function mergeSkills(defaults: string[] | undefined, saved: unknown): string[] {
+  if (Array.isArray(saved) && saved.every((entry) => typeof entry === "string")) {
+    return [...saved];
+  }
+  return structuredClone(defaults ?? []);
+}
+
 function migrateProjects(defaults: SiteContent, stored: Record<string, unknown>): SiteContent["projectsPage"] {
   const storedPage = isPlainObject(stored.projectsPage) ? stored.projectsPage : {};
   const storedItems = Array.isArray(storedPage.items) ? storedPage.items : [];
@@ -386,6 +395,7 @@ export function mergeContent(stored: unknown): SiteContent {
           .replace(/^Literature verification\s*·\s*/i, "")
           .replace(/^Customer discovery\s*·\s*/i, "");
       }
+      next.skills = mergeSkills(item.skills, isPlainObject(saved) ? saved.skills : undefined);
       return next;
     });
   }
