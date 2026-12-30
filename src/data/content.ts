@@ -56,7 +56,7 @@ export const home = {
         index: "01",
         title: "Evidence Graph",
         year: "October 2026",
-        focus: "Literature verification · Meta Global AI Hackathon",
+        focus: "Meta Global AI Hackathon",
         preview: "The model cannot approve its own citations.",
         paragraphs: [
           "A neurobiology PhD student told me that one research question meant juggling over a hundred papers until his Google Docs fell apart. Across conversations with researchers in neurobiology, pharmaceutical sciences, and computational biology, the same friction kept surfacing. One researcher tracked every paper manually and still checked AI summaries side by side against the PDF because she only trusted about 70 to 75 percent of them. Another worried about missing details or rediscovering work published ten years earlier. Their verdict was blunt: any new tool had to be better than a wrapper over Gemini.",
@@ -73,7 +73,7 @@ export const home = {
         index: "02",
         title: "AI Innovation Demo Day (Savor Safe)",
         year: "December 2026",
-        focus: "Customer discovery · UC Irvine AI Innovation Demo Day",
+        focus: "UC Irvine AI Innovation Demo Day",
         preview: "Dining out with food allergies often feels like a gamble.",
         paragraphs: [
           "Dining out with food allergies often feels like a gamble. Over ten weeks with four UC Irvine teammates, I led customer discovery and business framing for Savor Safe, a personalized restaurant and menu-item finder for diners navigating allergies and dietary restrictions.",
@@ -381,6 +381,11 @@ export function mergeContent(stored: unknown): SiteContent {
       const saved = savedItems[index];
       const next = isPlainObject(saved) ? (mergeValue(item, saved) as typeof item) : structuredClone(item);
       if (typeof next.year === "string" && next.year.trim() === "2026") next.year = item.year;
+      if (typeof next.focus === "string") {
+        next.focus = next.focus
+          .replace(/^Literature verification\s*·\s*/i, "")
+          .replace(/^Customer discovery\s*·\s*/i, "");
+      }
       return next;
     });
   }
